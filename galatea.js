@@ -286,8 +286,9 @@ function callbacks() {
       root.dataset.mode = mode;
       if (kind === "voice") callTxt.textContent = mode === "speaking" ? t("speaking") : t("listening");
     },
-    onDisconnect: () => {
+    onDisconnect: (d) => {
       const wasVoice = kind === "voice";
+      if (d && d.reason === "error") { console.warn("[Galatea]", d.message); add("note", t("error")); }
       conv = null; kind = null; typing(false);
       root.classList.remove("voice");
       if (wasVoice) input.focus({ preventScroll: true });
@@ -304,7 +305,7 @@ async function connect(mode) {
   const lang = L();
   const opts = {
     agentId: AGENT_ID,
-    connectionType: mode === "voice" ? "webrtc" : "websocket",
+    connectionType: "websocket",
     stripAudioTags: true,
     overrides: { agent: { language: lang } },
     ...callbacks()
