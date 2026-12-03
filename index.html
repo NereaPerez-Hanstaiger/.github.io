@@ -1994,9 +1994,9 @@
 
     <!-- Video-protagonist stage -->
     <div class="sb-stage reveal d2">
-      <div class="sb-video" id="sbVideo" data-yt="YXmUoLoQC-g" onclick="playSandbox()" role="button" tabindex="0" aria-label="Reproducir vídeo Master-Check D36">
+      <div class="sb-video" id="sbVideo" data-src="mastercheck-demo.mp4" onclick="playSandbox()" role="button" tabindex="0" aria-label="Reproducir vídeo Master-Check D36">
         <span class="sb-video-badge">⚓ Master-Check D36</span>
-        <img src="sandbox-poster-v.jpg" alt="Master-Check D36 — demo del protocolo técnico" class="sb-poster" loading="lazy">
+        <img src="sandbox-poster-v2.jpg" alt="Master-Check D36 — un día de operativa en un barco de chárter" class="sb-poster" loading="lazy">
         <span class="sb-play" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
         </span>
@@ -2015,7 +2015,7 @@
         </div>
         <span class="sb-hook-hint">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-          <span data-i18n="sb-hint">Pulsa play para ver la demo en 60 segundos</span>
+          <span data-i18n="sb-hint">Pulsa play: un día de operativa en 37 segundos</span>
         </span>
       </div>
     </div>
@@ -2580,7 +2580,7 @@ const T = {
     'sb-intro':'Mi espacio para cacharrear: experimento con Inteligencia Artificial, automatizaciones y construyo soluciones reales, del concepto al producto. No son plantillas bonitas — es ingeniería de procesos y desarrollo de producto aplicados al sector náutico.',
     'sb-proj-k':'Proyecto destacado · En desarrollo activo','sb-proj-t':'Master-Check D36',
     'sb-hook-lead':'No son plantillas <span class="gold">bonitas</span> — es el protocolo técnico de un astillero convertido en un producto digital y escalable.',
-    'sb-hint':'Pulsa play para ver la demo en 60 segundos',
+    'sb-hint':'Pulsa play: un día de operativa en 37 segundos',
     'sb-proj-s':'Una solución digital escalable para estandarizar y digitalizar los protocolos técnicos pre-chárter de embarcaciones menores de 24m.',
     'sb-prob-h':'El Problema',
     'sb-prob-p':'Las empresas de chárter y los armadores dependen de checklists fragmentados en papel para el mantenimiento pre-salida. Esto genera riesgos operativos no trazados, error humano y falta de datos en tiempo real sobre sistemas críticos.',
@@ -2679,7 +2679,7 @@ const T = {
     'sb-intro':'My space to tinker: I experiment with Artificial Intelligence and automation, and build real solutions from concept to product. These aren\'t pretty templates — it\'s process engineering and product development applied to the nautical sector.',
     'sb-proj-k':'Featured project · Actively in development','sb-proj-t':'Master-Check D36',
     'sb-hook-lead':'These aren\'t pretty <span class="gold">templates</span> — it\'s a shipyard\'s technical protocol turned into a scalable digital product.',
-    'sb-hint':'Hit play for the 60-second demo',
+    'sb-hint':'Hit play: a day of operations in 37 seconds',
     'sb-proj-s':'A scalable digital solution designed to standardize and digitalize pre-charter technical protocols for yachts under 24m.',
     'sb-prob-h':'The Problem',
     'sb-prob-p':'Charter companies and yacht owners often rely on fragmented, paper-based checklists for pre-departure maintenance. This leads to untracked operational risks, human error, and a lack of real-time data on critical systems.',
@@ -2730,17 +2730,21 @@ function playSandbox() {
   var box = document.getElementById('sbVideo');
   if (!box || box.dataset.loaded) return;
   box.dataset.loaded = '1';
-  var id = box.dataset.yt;
-  var f = document.createElement('iframe');
-  f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
-  f.title = 'Master-Check D36 — Demo';
-  f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-  f.setAttribute('allowfullscreen', '');
-  f.setAttribute('frameborder', '0');
+  var f = document.createElement('video');
+  f.src = box.dataset.src;
+  f.poster = 'sandbox-poster-v2.jpg';
+  f.controls = true;
+  f.autoplay = true;
+  f.playsInline = true;
+  f.setAttribute('playsinline', '');
+  f.setAttribute('preload', 'auto');
+  f.setAttribute('aria-label', 'Master-Check D36 — Demo');
   var poster = box.querySelector('.sb-poster'), play = box.querySelector('.sb-play');
   if (poster) poster.remove();
   if (play) play.remove();
   box.appendChild(f);
+  var p = f.play();
+  if (p && p.catch) p.catch(function(){});
 }
 
 /* ───────── NAV SCROLL ───────── */
