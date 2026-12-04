@@ -9,6 +9,7 @@ let sdk = null; // se carga solo cuando el visitante escribe o habla
 const AGENT_ID = "agent_8501m8v5c2qkfc287a9m5ss5fb49";
 const AVATAR   = "nautia.webp";
 const EMAIL    = "nperez028@gmail.com";
+const BOOKING  = "https://calendar.app.google/8oPYqBC1Hq3PvBhb9"; // agenda de Google: llamada de 30 min
 
 /* ───────── Textos ES / EN ───────── */
 const TXT = {
@@ -37,7 +38,11 @@ const TXT = {
     micDenied: "Para hablar con Nautia necesito permiso para usar tu micrófono. También puedes escribirme aquí abajo.",
     error: `Ahora mismo no puedo conectar. Inténtalo de nuevo en un momento o escribe a Nerea a <a href="mailto:${EMAIL}">${EMAIL}</a>.`,
     ended: "La conversación ha terminado. Si quieres seguir, escríbeme de nuevo.",
-    bookCall: "Reservar llamada con Nerea"
+    bookCall: "Reservar llamada con Nerea",
+    bookTitle: "Llamada con Nerea",
+    bookSub: "30 min · Google Meet · eliges tú el hueco",
+    bookBtn: "Ver huecos disponibles",
+    bookHead: "Reservar una llamada de 30 min con Nerea"
   },
   en: {
     status: "Nerea's AI assistant · online",
@@ -64,7 +69,11 @@ const TXT = {
     micDenied: "To talk with Nautia I need permission to use your microphone. You can also type below.",
     error: `I can't connect right now. Please try again in a moment or email Nerea at <a href="mailto:${EMAIL}">${EMAIL}</a>.`,
     ended: "The conversation has ended. Write again if you'd like to continue.",
-    bookCall: "Book a call with Nerea"
+    bookCall: "Book a call with Nerea",
+    bookTitle: "Call with Nerea",
+    bookSub: "30 min · Google Meet · pick the slot that suits you",
+    bookBtn: "See available slots",
+    bookHead: "Book a 30-min call with Nerea"
   }
 };
 const L = () => (document.documentElement.lang || "es").startsWith("en") ? "en" : "es";
@@ -106,6 +115,23 @@ const CSS = `
 .gal-x{margin-left:auto;align-self:flex-start;width:32px;height:32px;border-radius:50%;border:1px solid var(--g-line);background:transparent;
   color:var(--g-muted);cursor:pointer;font-size:18px;line-height:1;transition:color .2s,border-color .2s}
 .gal-x:hover{color:var(--g-text);border-color:var(--g-gold)}
+.gal-calbar{display:flex;align-items:center;gap:9px;padding:10px 18px;border-bottom:1px solid var(--g-line);
+  background:rgba(201,165,90,.07);color:var(--g-gold-2);font-size:13.5px;font-weight:500;text-decoration:none;transition:background .2s}
+.gal-calbar:hover{background:rgba(201,165,90,.16)}
+.gal-calbar svg{width:16px;height:16px;flex:none}
+.gal-calbar em{margin-left:auto;font-style:normal;transition:transform .2s}
+.gal-calbar:hover em{transform:translateX(3px)}
+.gal-body>*{flex-shrink:0}
+.gal-book{align-self:flex-start;width:88%;border:1px solid rgba(201,165,90,.45);border-radius:16px;overflow:hidden;
+  background:linear-gradient(160deg,#1A2E52,#122140);animation:galIn .3s cubic-bezier(.4,0,.2,1)}
+.gal-book .top{display:flex;align-items:center;gap:12px;padding:14px 15px 12px}
+.gal-book .ic{width:40px;height:40px;flex:none;border-radius:12px;background:rgba(201,165,90,.14);color:var(--g-gold-2);display:grid;place-items:center}
+.gal-book .ic svg{width:20px;height:20px}
+.gal-book b{display:block;font-family:"Playfair Display",Georgia,serif;font-weight:400;font-size:17px;color:var(--g-text)}
+.gal-book small{display:block;margin-top:2px;font-size:12.5px;color:#9FB0C6}
+.gal-book a{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 12px 12px;height:42px;border-radius:999px;
+  background:var(--g-gold);color:#0B1322;font-weight:600;font-size:14px;text-decoration:none;transition:background .2s}
+.gal-book a:hover{background:var(--g-gold-2)}
 .gal-body{flex:1;overflow-y:auto;padding:18px 16px 8px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth;
   scrollbar-width:thin;scrollbar-color:rgba(201,165,90,.25) transparent}
 .gal-msg{max-width:86%;padding:12px 15px;border-radius:16px;font-size:14.5px;line-height:1.55;word-wrap:break-word;
@@ -162,6 +188,7 @@ const CSS = `
 /* ───────── Iconos ───────── */
 const ICON_MIC  = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/><path d="M8 21h8"/></svg>`;
 const ICON_SEND = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>`;
+const ICON_CAL  = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M3 9.5h18"/><path d="M8 2.5v4"/><path d="M16 2.5v4"/><path d="M8.5 15l2.2 2.2 4.8-4.7"/></svg>`;
 const ICON_HANG = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 9c-3.3 0-6.3.9-8.6 2.4-.6.4-.8 1.2-.4 1.8l1.6 2.3c.4.6 1.2.8 1.8.5l2.4-1.2c.5-.3.8-.8.8-1.4V12c1.6-.4 3.2-.4 4.8 0v1.4c0 .6.3 1.1.8 1.4l2.4 1.2c.6.3 1.4.1 1.8-.5l1.6-2.3c.4-.6.2-1.4-.4-1.8C18.3 9.9 15.3 9 12 9z"/></svg>`;
 
 /* ───────── Estructura ───────── */
@@ -178,6 +205,7 @@ root.innerHTML = `
       <div><h3>Nautia</h3><p><i></i><span data-g="status"></span></p></div>
       <button class="gal-x" type="button" data-g-aria="close">×</button>
     </div>
+    <a class="gal-calbar" href="${BOOKING}" target="_blank" rel="noopener">${ICON_CAL}<span data-g="bookHead"></span><em>→</em></a>
     <div class="gal-body" aria-live="polite"></div>
     <div class="gal-foot">
       <form class="gal-row">
@@ -207,7 +235,7 @@ function format(text) {
   h = h.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   h = h.replace(/(https?:\/\/[^\s<)]+[^\s<).,;:!?])/g, (u) =>
     /calendar\.app\.google/.test(u)
-      ? `<a class="gal-cta" href="${u}" target="_blank" rel="noopener">📅 ${t("bookCall")}</a>`
+      ? "" // el enlace de la agenda se muestra como tarjeta
       : `<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/, "")}</a>`);
   h = h.replace(/(^|[\s(])((?:www\.)?(?:linkedin\.com|nereaperez\.com)[^\s<),;]*)/g, (m, p, u) =>
     `${p}<a href="https://${u.replace(/\.$/, "")}" target="_blank" rel="noopener">${u}</a>`);
@@ -221,6 +249,19 @@ function add(role, html) {
   body.appendChild(d);
   body.scrollTop = body.scrollHeight;
   return d;
+}
+/* Tarjeta para reservar llamada (la muestra Nautia con su herramienta "mostrar_agenda") */
+let lastCard = null;
+function showBooking() {
+  if (lastCard && lastCard === body.lastElementChild) return;   // no repetirla seguida
+  const d = document.createElement("div");
+  d.className = "gal-book";
+  d.innerHTML = `<div class="top"><div class="ic">${ICON_CAL}</div><div><b>${t("bookTitle")}</b><small>${t("bookSub")}</small></div></div>
+    <a href="${BOOKING}" target="_blank" rel="noopener">${t("bookBtn")} →</a>`;
+  typing(false);
+  body.appendChild(d);
+  body.scrollTop = body.scrollHeight;
+  lastCard = d;
 }
 let typingEl = null;
 function typing(on) {
@@ -281,6 +322,7 @@ function callbacks() {
       if (!userSpoke) return;           // el saludo ya está en pantalla
       typing(false);
       add("ai", format(message));
+      if (/calendar\.app\.google/.test(message)) showBooking();
     },
     onModeChange: ({ mode }) => {
       root.dataset.mode = mode;
@@ -308,6 +350,9 @@ async function connect(mode) {
     connectionType: "websocket",
     stripAudioTags: true,
     overrides: { agent: { language: lang } },
+    clientTools: {
+      mostrar_agenda: () => { showBooking(); return "Botón de reserva mostrado en el chat."; }
+    },
     ...callbacks()
   };
   if (mode === "text") {
